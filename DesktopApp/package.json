@@ -1,0 +1,116 @@
+{
+  "name": "pintutienda-desktop",
+  "version": "1.0.0",
+  "description": "Aplicación de escritorio local para Pintutienda",
+  "author": "Pintutienda",
+  "desktopName": "Pintutienda",
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve",
+    "build": "npm run build:backend && ng build",
+    "build:ui": "ng build",
+    "build:backend": "npm --prefix ../Backend run build",
+    "watch": "ng build --watch --configuration development",
+    "test": "ng test",
+    "desktop": "npm run build && electron .",
+    "dist:win": "npm run build && electron-builder --win portable",
+    "dist:win-installer": "npm run build && electron-builder --win nsis",
+    "dist:linux": "npm run build && electron-builder --linux AppImage"
+  },
+  "main": "electron/main.cjs",
+  "build": {
+    "appId": "com.pintutienda.desktop",
+    "productName": "Pintutienda",
+    "asar": true,
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "electron/**/*",
+      "dist/**/*",
+      "package.json",
+      "node_modules/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "../Backend/dist",
+        "to": "backend/dist",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "dist/pintutienda-desktop/browser",
+        "to": "ui",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "win": {
+      "target": ["portable"],
+      "artifactName": "Pintutienda-${version}-${arch}.${ext}"
+    },
+    "nsis": {
+      "artifactName": "Pintutienda-Setup-${version}-${arch}.${ext}",
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "portable": {
+      "artifactName": "Pintutienda-Portable-${version}-${arch}.${ext}"
+    },
+    "linux": {
+      "target": ["AppImage"],
+      "category": "Utility",
+      "syncDesktopName": true,
+      "synopsis": "Inventario local para Pintutienda",
+      "description": "Gestiona categorías, productos y existencias desde tu equipo.",
+      "maintainer": "Pintutienda",
+      "vendor": "Pintutienda",
+      "executableName": "pintutienda",
+      "artifactName": "Pintutienda-${version}-${arch}.${ext}"
+    },
+    "toolsets": {
+      "appimage": "1.0.3"
+    },
+    "appImage": {
+      "artifactName": "Pintutienda-${version}-${arch}.${ext}"
+    }
+  },
+  "private": true,
+  "packageManager": "npm@10.9.9",
+  "dependencies": {
+    "@angular/common": "^22.3.0",
+    "@angular/compiler": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/forms": "^22.3.0",
+    "@angular/platform-browser": "^22.3.0",
+    "@angular/router": "^22.3.0",
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "dotenv": "^16.6.1",
+    "express": "^4.22.3",
+    "jsonwebtoken": "^9.0.3",
+    "rxjs": "~7.8.0",
+    "sequelize": "^6.37.8",
+    "sqlite3": "^6.0.1",
+    "tslib": "^2.3.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.3.0",
+    "@angular/cli": "^22.3.0",
+    "@angular/compiler-cli": "^22.3.0",
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0",
+    "prettier": "^3.8.1",
+    "typescript": "~6.0.2"
+  },
+  "overrides": {
+    "uuid": "^11.1.1",
+    "minimatch": "^11.0.1"
+  }
+}

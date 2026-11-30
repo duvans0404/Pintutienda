@@ -1,0 +1,181 @@
+<div class="app-shell" [class.dark-theme]="darkMode">
+  <header class="site-header">
+    <a class="brand" href="#inicio" aria-label="Pintutienda, inicio">
+      <span class="brand-mark">P</span>
+      <span class="brand-copy"><strong>Pintutienda</strong><small>GESTIÓN DE TIENDA</small></span>
+    </a>
+
+    <div class="header-actions">
+      <button class="theme-toggle" type="button" (click)="toggleTheme()" [attr.aria-label]="darkMode ? 'Activar modo claro' : 'Activar modo oscuro'" [title]="darkMode ? 'Activar modo claro' : 'Activar modo oscuro'"><span aria-hidden="true">{{ darkMode ? '☀' : '☾' }}</span><span class="theme-toggle-label">{{ darkMode ? 'Modo claro' : 'Modo oscuro' }}</span></button>
+      <span class="local-badge"><span class="live-dot"></span>{{ user ? 'Tienda en este equipo' : 'Aplicación local' }}</span>
+      <div class="header-user" *ngIf="user">
+        <span class="avatar">{{ user.nombre.slice(0, 1).toUpperCase() }}</span>
+        <span class="header-user-name">{{ user.nombre }}</span>
+        <button class="logout" title="Cerrar sesión" aria-label="Cerrar sesión" (click)="logout()">↗</button>
+      </div>
+      <button class="header-sale-button" *ngIf="user" (click)="selectSection('ventas')"><span>＄</span> Realizar venta</button>
+    </div>
+  </header>
+
+  <div class="toast error" *ngIf="error" role="alert">{{ error }}</div>
+  <div class="toast success" *ngIf="notice" role="status">{{ notice }}</div>
+
+  <main class="site-main" id="inicio">
+    <section class="loading-state" *ngIf="!ready" aria-live="polite">
+      <span class="loading-mark">P</span>
+      <span class="spinner" aria-hidden="true"></span>
+      <strong>Preparando tu tienda</strong>
+      <p>Conectando con Pintutienda…</p>
+    </section>
+
+    <section class="auth-page" *ngIf="ready && !user">
+      <div class="auth-intro">
+        <span class="eyebrow">TODO TU NEGOCIO, EN UN SOLO LUGAR</span>
+        <h1>Tu tienda en orden.<br><span>Tu tiempo para crecer.</span></h1>
+        <p>Organiza productos, categorías y existencias con una herramienta sencilla hecha para tu día a día.</p>
+        <div class="paint-art" aria-hidden="true"><span class="paint paint-coral"></span><span class="paint paint-violet"></span><span class="paint paint-green"></span><span class="paint-caption">COLOR A TU MEDIDA <b>✳</b></span></div>
+        <div class="feature-list"><span><i>✓</i> Inventario fácil de consultar</span><span><i>✓</i> Tus datos permanecen en este equipo</span></div>
+      </div>
+
+      <section class="auth-card">
+        <ng-container *ngIf="setupRequired; else loginPanel">
+          <span class="eyebrow">PRIMER INICIO</span>
+          <h2>Configura tu tienda</h2>
+          <p class="muted">Crea la cuenta administradora para comenzar. Este paso solo aparece una vez.</p>
+          <form (ngSubmit)="submitSetup()">
+            <label>Nombre<input name="nombre" [(ngModel)]="setupForm.nombre" required minlength="2" placeholder="Tu nombre" autocomplete="name"></label>
+            <label>Correo electrónico<input name="email" type="email" [(ngModel)]="setupForm.email" required placeholder="tu@tienda.com" autocomplete="email"></label>
+            <label>Contraseña<input name="password" type="password" [(ngModel)]="setupForm.password" required minlength="8" placeholder="Mínimo 8 caracteres" autocomplete="new-password"></label>
+            <label>Confirma la contraseña<input name="confirmar" type="password" [(ngModel)]="setupForm.confirmar" required minlength="8" placeholder="Repite la contraseña" autocomplete="new-password"></label>
+            <button class="primary full" [disabled]="loading">{{ loading ? 'Creando cuenta…' : 'Crear administrador' }} <span>→</span></button>
+          </form>
+        </ng-container>
+        <ng-template #loginPanel>
+          <span class="eyebrow">QUÉ BUENO VERTE</span>
+          <h2>Inicia sesión</h2>
+          <p class="muted">Ingresa a tu espacio de trabajo y continúa con tu tienda.</p>
+          <form (ngSubmit)="submitLogin()">
+            <label>Correo electrónico<input name="email" type="email" [(ngModel)]="loginForm.email" required placeholder="tu@tienda.com" autocomplete="username"></label>
+            <label>Contraseña<input name="password" type="password" [(ngModel)]="loginForm.password" required placeholder="Tu contraseña" autocomplete="current-password"></label>
+            <button class="primary full" [disabled]="loading">{{ loading ? 'Ingresando…' : 'Ingresar a mi tienda' }} <span>→</span></button>
+          </form>
+          <p class="auth-footnote"><span class="lock-icon">⌑</span> Tu información se guarda localmente en este equipo.</p>
+        </ng-template>
+      </section>
+    </section>
+
+    <div class="workspace-shell" *ngIf="ready && user">
+      <aside class="side-nav" aria-label="Navegación de la tienda">
+        <span class="side-nav-label">MENÚ PRINCIPAL</span>
+        <button class="side-nav-link sale-nav-link" [class.active]="section === 'ventas'" [attr.aria-current]="section === 'ventas' ? 'page' : null" (click)="selectSection('ventas')"><span class="side-nav-icon">＄</span><span>Realizar ventas</span></button>
+        <button class="side-nav-link" [class.active]="section === 'productos'" [attr.aria-current]="section === 'productos' ? 'page' : null" (click)="selectSection('productos')"><span class="side-nav-icon">▦</span><span>Productos</span></button>
+        <button class="side-nav-link" [class.active]="section === 'categorias'" [attr.aria-current]="section === 'categorias' ? 'page' : null" (click)="selectSection('categorias')"><span class="side-nav-icon">◈</span><span>Categorías</span></button>
+        <div class="side-nav-note"><span class="live-dot"></span><span>Tu tienda está lista para trabajar.</span></div>
+      </aside>
+      <section class="workspace">
+      <div class="page-heading">
+        <div><span class="eyebrow">{{ section === 'ventas' ? 'PUNTO DE VENTA' : section === 'productos' ? 'TU CATÁLOGO' : 'ORGANIZA TU CATÁLOGO' }}</span><h1>{{ section === 'ventas' ? 'Realizar venta' : section === 'productos' ? 'Productos' : 'Categorías' }}</h1><p>{{ section === 'ventas' ? 'Busca productos, arma el pedido y registra el pago.' : section === 'productos' ? 'Administra tus artículos y mantén el inventario al día.' : 'Agrupa tus artículos y encuentra todo más fácilmente.' }}</p></div>
+        <button class="primary heading-action" *ngIf="section === 'productos'" (click)="openProductModal()"><span>＋</span> Nuevo producto</button>
+        <button class="primary heading-action" *ngIf="section === 'categorias'" (click)="openCategoryModal()"><span>＋</span> Nueva categoría</button>
+        <span class="heading-tag"><span class="live-dot"></span> Cambios guardados en este equipo</span>
+      </div>
+
+      <ng-container *ngIf="section === 'ventas'">
+        <section class="sales-layout">
+          <div class="sales-left">
+            <section class="card sale-products-card">
+              <div class="card-heading"><div><span class="eyebrow">CATÁLOGO DISPONIBLE</span><h2>Agregar productos</h2></div><span class="heading-tag">{{ availableProducts.length }} disponibles</span></div>
+              <label class="search-box"><span>⌕</span><input #productSearchInput name="productSearch" [(ngModel)]="productSearch" (keyup.enter)="scanProduct()" placeholder="Escanea el código o busca por nombre…" aria-label="Escanear código de barras o buscar producto" autocomplete="off"></label>
+              <div class="sale-product-grid" *ngIf="availableProducts.length; else noSaleProducts">
+                <button class="sale-product" *ngFor="let product of availableProducts" (click)="addToCart(product)" [disabled]="(cart[product.id] || 0) >= product.stock">
+                  <span class="sale-product-mark">{{ product.nombre.slice(0, 1).toUpperCase() }}</span><span class="sale-product-info"><strong>{{ product.nombre }}</strong><small>{{ product.sku }} · {{ product.stock }} disponibles</small></span><span class="sale-product-price">{{ product.precio | currency:'COP':'$':'1.0-0' }}</span><span class="sale-add">＋</span>
+                </button>
+              </div>
+              <ng-template #noSaleProducts><div class="empty-state compact"><span>▦</span><strong>{{ products.length ? 'No encontramos productos' : 'Tu catálogo está vacío' }}</strong><p>{{ products.length ? 'Prueba otra búsqueda o revisa el stock.' : 'Agrega productos desde la sección Productos para empezar a vender.' }}</p></div></ng-template>
+            </section>
+            <section class="card recent-sales-card"><div class="card-heading"><div><span class="eyebrow">MOVIMIENTOS RECIENTES</span><h2>Últimas ventas</h2></div><button class="refresh" (click)="loadSales()" title="Actualizar ventas" aria-label="Actualizar ventas">↻</button></div>
+              <button class="recent-sale-row" *ngFor="let sale of sales" (click)="showSaleDetails(sale)" [attr.aria-label]="'Ver detalles de la venta ' + sale.numero"><span class="sale-receipt">↗</span><span class="recent-sale-info"><strong>{{ sale.numero }}</strong><small>{{ sale.clienteNombre }} · {{ sale.createdAt | date:'dd MMM, HH:mm' }}</small></span><span class="recent-sale-status" [class.pending]="sale.estado === 'PENDIENTE'">{{ sale.estado === 'PAGADA' ? 'Pagada' : sale.estado === 'PENDIENTE' ? 'Pendiente' : sale.estado }}</span><strong class="recent-sale-total">{{ sale.total | currency:'COP':'$':'1.0-0' }}</strong><span class="sale-open-hint">Ver detalle →</span></button>
+              <div *ngIf="!sales.length" class="sales-empty">Aún no hay ventas registradas.</div>
+            </section>
+          </div>
+          <aside class="card cart-card">
+            <div class="cart-heading"><div><span class="eyebrow">NUEVA TRANSACCIÓN</span><h2>Detalle de venta</h2></div><span class="cart-count">{{ cartCount }}</span></div>
+            <label>Nombre del cliente<input name="clienteVenta" [(ngModel)]="saleForm.clienteNombre" placeholder="Ej. María Gómez" required></label>
+            <div class="cart-items" *ngIf="cartEntries.length; else emptyCart">
+              <div class="cart-item" *ngFor="let entry of cartEntries"><div class="cart-item-copy"><strong>{{ entry.product.nombre }}</strong><small>{{ entry.product.precio | currency:'COP':'$':'1.0-0' }} c/u</small></div><div class="quantity-control"><button (click)="changeQuantity(entry.product.id, -1)" aria-label="Restar una unidad">−</button><span>{{ entry.quantity }}</span><button (click)="changeQuantity(entry.product.id, 1)" [disabled]="entry.quantity >= entry.product.stock" aria-label="Agregar una unidad">＋</button></div><strong class="line-total">{{ entry.product.precio * entry.quantity | currency:'COP':'$':'1.0-0' }}</strong><button class="remove-line" (click)="removeFromCart(entry.product.id)" aria-label="Quitar producto">×</button></div>
+            </div>
+            <ng-template #emptyCart><div class="cart-empty"><span>＋</span><strong>Tu venta está vacía</strong><small>Selecciona productos del catálogo para agregarlos aquí.</small></div></ng-template>
+            <label>Método de pago<select name="metodoPago" [(ngModel)]="saleForm.metodoPago"><option value="EFECTIVO">Efectivo</option><option value="TARJETA">Tarjeta</option><option value="TRANSFERENCIA">Transferencia</option><option value="NEQUI">Nequi</option><option value="DAVIPLATA">Daviplata</option></select></label>
+            <label>Estado del pago<select name="estadoPago" [(ngModel)]="saleForm.estado"><option value="PAGADA">Pagada</option><option value="PENDIENTE">Pendiente</option></select></label>
+            <label>Notas <span class="optional">· opcional</span><input name="notasVenta" [(ngModel)]="saleForm.notas" placeholder="Detalle adicional"></label>
+            <div class="cart-summary"><span>Total a cobrar</span><strong>{{ cartTotal | currency:'COP':'$':'1.0-0' }}</strong></div>
+            <button class="primary full checkout-button" (click)="completeSale()" [disabled]="loading || !cartEntries.length">{{ loading ? 'Registrando venta…' : 'Registrar venta' }} <span>→</span></button>
+            <small class="checkout-hint">El inventario se actualizará automáticamente.</small>
+          </aside>
+        </section>
+      </ng-container>
+
+      <ng-container *ngIf="section === 'productos'">
+        <section class="stats-row" aria-label="Resumen del inventario">
+          <article class="stat-card"><span class="stat-icon lavender">▦</span><div><span class="stat-label">PRODUCTOS ACTIVOS</span><strong>{{ products.length }}</strong><small>En tu catálogo</small></div></article>
+          <article class="stat-card"><span class="stat-icon peach">◈</span><div><span class="stat-label">CATEGORÍAS</span><strong>{{ categories.length }}</strong><small>Grupos de productos</small></div></article>
+          <article class="stat-card"><span class="stat-icon mint">⌁</span><div><span class="stat-label">STOCK POR REVISAR</span><strong>{{ lowStockCount }}</strong><small>En nivel mínimo o menos</small></div></article>
+        </section>
+
+        <div class="catalog-grid catalog-grid-single">
+          <section class="card table-card">
+            <div class="card-heading"><div><span class="eyebrow">VISTA GENERAL</span><h2>Inventario de productos</h2></div><button class="refresh" (click)="loadCatalog()" title="Actualizar inventario" aria-label="Actualizar inventario">↻</button></div>
+            <div class="empty-state" *ngIf="!products.length"><span>▦</span><strong>Aún no hay productos</strong><p>Agrega el primer artículo para comenzar tu catálogo.</p></div>
+            <div class="product-list" *ngIf="products.length"><div class="product-row product-head"><span>PRODUCTO</span><span>CATEGORÍA</span><span>PRECIO</span><span>STOCK</span><span>REPONER</span></div>
+              <div class="product-row" *ngFor="let product of products"><div class="product-name"><span class="product-thumb">{{ product.nombre.slice(0, 1).toUpperCase() }}</span><div><strong>{{ product.nombre }}</strong><small>{{ product.sku }}</small></div></div><span class="category-pill">{{ product.categoriaDetalle?.nombre || product.categoria }}</span><strong class="price">{{ product.precio | currency:'COP':'$':'1.0-0' }}</strong><span class="stock-pill" [class.low]="product.stock <= product.stockMinimo">{{ product.stock }} uds.</span><div class="restock"><input #qty type="number" min="1" step="1" placeholder="+" aria-label="Cantidad a reponer"><button (click)="restock(product, qty.value); qty.value = ''" title="Sumar stock" aria-label="Sumar stock">＋</button></div></div>
+            </div>
+          </section>
+        </div>
+      </ng-container>
+
+      <ng-container *ngIf="section === 'categorias'">
+        <div class="category-layout category-layout-single">
+          <section class="card category-card"><div class="card-heading"><div><span class="eyebrow">CLASIFICACIÓN</span><h2>Tus categorías</h2></div><span class="category-total">{{ categories.length }}</span></div><div *ngIf="!categories.length" class="empty-state"><span>◈</span><strong>Sin categorías todavía</strong><p>Agrega la primera categoría para ordenar tu catálogo.</p></div><div class="category-list"><div class="category-row" *ngFor="let category of categories"><span class="category-icon">◈</span><div class="category-meta"><strong>{{ category.nombre }}</strong><small>{{ category.descripcion || 'Sin descripción' }}</small></div><span class="item-count">{{ productsInCategory(category.id) }} productos</span><span class="active-dot" title="Activa"></span></div></div></section>
+        </div>
+      </ng-container>
+      </section>
+    </div>
+  </main>
+
+  <div class="floating-window-backdrop" *ngIf="productModalOpen" (click)="closeProductModal()">
+    <section class="floating-window" role="dialog" aria-modal="true" aria-labelledby="new-product-title" (click)="$event.stopPropagation()">
+      <div class="floating-window-heading"><div><span class="eyebrow">NUEVO ARTÍCULO</span><h2 id="new-product-title">Crear producto</h2><p>Registra un artículo y sus existencias iniciales.</p></div><button type="button" class="floating-window-close" (click)="closeProductModal()" aria-label="Cerrar ventana">×</button></div>
+      <form (ngSubmit)="createProduct()" class="stack-form floating-window-form">
+        <label>Nombre del producto<input name="pNombre" [(ngModel)]="productForm.nombre" required placeholder="Ej. Brocha angular"></label>
+        <div class="form-two"><label>SKU<input name="pSku" [(ngModel)]="productForm.sku" required placeholder="BRO-001"></label><label>Categoría<select name="pCategoria" [(ngModel)]="productForm.categoriaId" required><option [ngValue]="0" disabled>Selecciona</option><option *ngFor="let c of categories" [ngValue]="c.id">{{ c.nombre }}</option></select></label></div>
+        <label>Descripción<input name="pDescripcion" [(ngModel)]="productForm.descripcion" placeholder="Detalle opcional"></label>
+        <div class="form-three"><label>Precio<input name="pPrecio" type="number" min="0" [(ngModel)]="productForm.precio" required></label><label>Existencias<input name="pStock" type="number" min="0" step="1" [(ngModel)]="productForm.stock" required></label><label>Stock mínimo<input name="pMinimo" type="number" min="0" step="1" [(ngModel)]="productForm.stockMinimo"></label></div>
+        <small class="form-hint" *ngIf="!categories.length">Crea primero una categoría para registrar productos.</small>
+        <div class="floating-window-actions"><button type="button" class="secondary-button" (click)="closeProductModal()">Cancelar</button><button type="submit" class="primary" [disabled]="!categories.length || loading">Guardar producto <span>→</span></button></div>
+      </form>
+    </section>
+  </div>
+
+  <div class="floating-window-backdrop" *ngIf="categoryModalOpen" (click)="closeCategoryModal()">
+    <section class="floating-window compact-window" role="dialog" aria-modal="true" aria-labelledby="new-category-title" (click)="$event.stopPropagation()">
+      <div class="floating-window-heading"><div><span class="eyebrow">CLASIFICACIÓN</span><h2 id="new-category-title">Crear categoría</h2><p>Agrupa productos para mantener tu catálogo ordenado.</p></div><button type="button" class="floating-window-close" (click)="closeCategoryModal()" aria-label="Cerrar ventana">×</button></div>
+      <form (ngSubmit)="createCategory()" class="stack-form floating-window-form"><label>Nombre<input name="cNombre" [(ngModel)]="categoryForm.nombre" required placeholder="Ej. Herramientas"></label><label>Descripción<input name="cDescripcion" [(ngModel)]="categoryForm.descripcion" placeholder="Opcional"></label><div class="floating-window-actions"><button type="button" class="secondary-button" (click)="closeCategoryModal()">Cancelar</button><button type="submit" class="primary" [disabled]="loading">Guardar categoría <span>→</span></button></div></form>
+    </section>
+  </div>
+
+  <div class="sale-modal-backdrop" *ngIf="selectedSale" (click)="closeSaleDetails()">
+    <section class="sale-modal" role="dialog" aria-modal="true" [attr.aria-label]="'Detalle de venta ' + selectedSale.numero" (click)="$event.stopPropagation()">
+      <div class="sale-modal-heading"><div><span class="eyebrow">DETALLE DE VENTA</span><h2>{{ selectedSale.numero }}</h2><p>{{ selectedSale.createdAt | date:'dd MMMM yyyy, HH:mm' }}</p></div><button class="sale-modal-close" (click)="closeSaleDetails()" aria-label="Cerrar detalle">×</button></div>
+      <div class="sale-detail-meta"><div><small>CLIENTE</small><strong>{{ selectedSale.clienteNombre }}</strong></div><div><small>ESTADO</small><strong>{{ selectedSale.estado }}</strong></div><div><small>MÉTODO DE PAGO</small><strong>{{ selectedSale.metodoPago }}</strong></div></div>
+      <div class="sale-detail-lines"><div class="sale-detail-title"><strong>Productos vendidos</strong><span>{{ (selectedSale.productos?.length || 0) + (selectedSale.items?.length || 0) }} artículos</span></div>
+        <div class="sale-detail-line" *ngFor="let line of selectedSale.productos"><div><strong>{{ line.nombreProducto }}</strong><small>{{ line.sku }} · {{ line.cantidad }} × {{ line.precioUnitario | currency:'COP':'$':'1.0-0' }}</small></div><strong>{{ line.subtotal | currency:'COP':'$':'1.0-0' }}</strong></div>
+        <div class="sale-detail-line" *ngFor="let line of selectedSale.items"><div><strong>{{ line.descripcion }}</strong><small>{{ line.cantidad }} × {{ line.precioUnitario | currency:'COP':'$':'1.0-0' }}</small></div><strong>{{ line.subtotal | currency:'COP':'$':'1.0-0' }}</strong></div>
+        <p class="sale-detail-loading" *ngIf="saleDetailsLoading">Cargando artículos…</p><p class="sale-detail-loading" *ngIf="!saleDetailsLoading && !selectedSale.productos?.length && !selectedSale.items?.length">Esta venta no tiene artículos detallados.</p>
+      </div>
+      <p class="sale-detail-notes" *ngIf="selectedSale.notas"><strong>Notas:</strong> {{ selectedSale.notas }}</p>
+      <div class="sale-detail-total"><span>Total</span><strong>{{ selectedSale.total | currency:'COP':'$':'1.0-0' }}</strong></div>
+    </section>
+  </div>
+
+  <footer class="site-footer"><span>© {{ currentYear }} Pintutienda</span><span>Hecho para que tu negocio fluya <b>✳</b></span><span>Inventario local · Versión 1.0</span></footer>
+</div>

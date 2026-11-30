@@ -1,0 +1,31 @@
+import { User } from './User';
+import { BasePaint } from './BasePaint';
+import { Pigment } from './Pigment';
+import { CustomMix } from './CustomMix';
+import { Sale } from './Sale';
+import { SaleItem } from './SaleItem';
+import { Product } from './Product';
+import { SaleProductItem } from './SaleProductItem';
+import { ProductCategory } from './ProductCategory';
+
+User.hasMany(CustomMix, { foreignKey: 'userId', as: 'mezclas' });
+CustomMix.belongsTo(User, { foreignKey: 'userId', as: 'usuario' });
+BasePaint.hasMany(CustomMix, { foreignKey: 'basePaintId', as: 'mezclas' });
+CustomMix.belongsTo(BasePaint, { foreignKey: 'basePaintId', as: 'basePaint' });
+User.hasMany(Sale, { foreignKey: 'clientUserId', as: 'compras' });
+Sale.belongsTo(User, { foreignKey: 'clientUserId', as: 'cliente' });
+User.hasMany(Sale, { foreignKey: 'vendedorUserId', as: 'ventasAtendidas' });
+Sale.belongsTo(User, { foreignKey: 'vendedorUserId', as: 'vendedor' });
+Sale.hasMany(SaleItem, { foreignKey: 'saleId', as: 'items' });
+SaleItem.belongsTo(Sale, { foreignKey: 'saleId', as: 'venta' });
+CustomMix.hasOne(SaleItem, { foreignKey: 'mixId', as: 'detalleVenta' });
+SaleItem.belongsTo(CustomMix, { foreignKey: 'mixId', as: 'mezcla' });
+Sale.hasMany(SaleProductItem, { foreignKey: 'saleId', as: 'productos' });
+SaleProductItem.belongsTo(Sale, { foreignKey: 'saleId', as: 'venta' });
+Product.hasMany(SaleProductItem, { foreignKey: 'productId', as: 'ventas' });
+SaleProductItem.belongsTo(Product, { foreignKey: 'productId', as: 'producto' });
+ProductCategory.hasMany(Product, { foreignKey: 'categoriaId', as: 'productos' });
+Product.belongsTo(ProductCategory, { foreignKey: 'categoriaId', as: 'categoriaDetalle' });
+
+export { User, BasePaint, Pigment, CustomMix, Sale, SaleItem, Product, SaleProductItem, ProductCategory };
+export type { FormulaIngredient, MixState } from './CustomMix';

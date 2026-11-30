@@ -1,0 +1,16 @@
+# Dependencies and generated build output
+**/node_modules/
+**/dist/
+**/.angular/
+DesktopApp/release/
+
+# Local configuration and data
+**/.env
+!**/.env.example
+**/database.sqlite
+**/database.sqlite-*
+cookies.txt
+
+# Logs and editor/system files
+*.log
+.DS_Store
