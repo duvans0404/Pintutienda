@@ -1,0 +1,22 @@
+services:
+  pintu-rueda:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: pintu-rueda
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 3000
+      DESKTOP_MODE: "true"
+      CLIENT_ORIGIN: ${CLIENT_ORIGIN:-http://localhost:3000}
+      DATABASE_STORAGE: /data/pintu-rueda.sqlite
+      WEB_DIST_DIR: /app/public
+    volumes:
+      - pintu_rueda_data:/data
+
+volumes:
+  pintu_rueda_data:

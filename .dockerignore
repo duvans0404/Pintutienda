@@ -1,0 +1,12 @@
+**/node_modules
+**/dist
+**/.angular
+DesktopApp/release
+.git
+.gitignore
+**/.env
+**/*.sqlite
+**/*.sqlite-*
+*.log
+cookies.txt
+.DS_Store

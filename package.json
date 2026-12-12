@@ -1,0 +1,18 @@
+{
+  "name": "pintu-rueda",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sistema de gestión y punto de venta para Pintu Rueda",
+  "scripts": {
+    "setup": "node -e \"const fs=require('fs');if(!fs.existsSync('Backend/.env'))fs.copyFileSync('Backend/.env.example','Backend/.env');\" && npm --prefix Backend install && npm --prefix DesktopApp install",
+    "build": "npm --prefix DesktopApp run build",
+    "start:backend": "npm --prefix Backend run dev",
+    "start:frontend": "npm --prefix DesktopApp start",
+    "desktop": "npm --prefix DesktopApp run desktop",
+    "dist:linux": "npm --prefix DesktopApp run dist:linux",
+    "dist:win": "npm --prefix DesktopApp run dist:win",
+    "dist:win-installer": "npm --prefix DesktopApp run dist:win-installer",
+    "docker:up": "docker compose up --build -d",
+    "docker:down": "docker compose down"
+  }
+}
