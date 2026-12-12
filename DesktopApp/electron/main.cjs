@@ -32,7 +32,7 @@ function loadSecrets() {
 function startBackend() {
   const resources = resolveResources();
   if (!fs.existsSync(resources.backend) || !fs.existsSync(path.join(resources.ui, 'index.html'))) {
-    throw new Error('No se encontraron los archivos de la aplicación. Reinstala Pintutienda.');
+    throw new Error('No se encontraron los archivos de la aplicación. Reinstala Pintu Rueda.');
   }
   const secrets = loadSecrets();
   backend = spawn(process.execPath, [resources.backend], {
@@ -45,7 +45,7 @@ function startBackend() {
       PORT: String(PORT),
       DESKTOP_MODE: 'true',
       CLIENT_ORIGIN: `http://${HOST}:${PORT}`,
-      DATABASE_STORAGE: path.join(app.getPath('userData'), 'pintutienda.sqlite'),
+      DATABASE_STORAGE: path.join(app.getPath('userData'), 'pintu-rueda.sqlite'),
       WEB_DIST_DIR: resources.ui,
       JWT_ACCESS_SECRET: secrets.access,
       JWT_REFRESH_SECRET: secrets.refresh,
@@ -77,7 +77,7 @@ function createWindow() {
     minHeight: 640,
     show: false,
     backgroundColor: '#f7f8f7',
-    title: 'Pintutienda',
+    title: 'Pintu Rueda',
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
   });
   mainWindow.once('ready-to-show', () => mainWindow.show());
@@ -88,7 +88,7 @@ function createWindow() {
   mainWindow.loadURL(`http://${HOST}:${PORT}/`);
 }
 
-app.setName('Pintutienda');
+app.setName('Pintu Rueda');
 const hasLock = app.requestSingleInstanceLock();
 if (!hasLock) app.quit();
 else {
@@ -99,7 +99,7 @@ else {
       await waitForBackend();
       createWindow();
     } catch (error) {
-      dialog.showErrorBox('No se pudo abrir Pintutienda', error.message || String(error));
+      dialog.showErrorBox('No se pudo abrir Pintu Rueda', error.message || String(error));
       app.quit();
     }
   });

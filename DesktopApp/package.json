@@ -1,9 +1,9 @@
 {
   "name": "pintutienda-desktop",
   "version": "1.0.0",
-  "description": "Aplicación de escritorio local para Pintutienda",
-  "author": "Pintutienda",
-  "desktopName": "Pintutienda",
+  "description": "Aplicación de escritorio local para Pintu Rueda",
+  "author": "Pintu Rueda",
+  "desktopName": "Pintu Rueda",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
@@ -19,8 +19,8 @@
   },
   "main": "electron/main.cjs",
   "build": {
-    "appId": "com.pintutienda.desktop",
-    "productName": "Pintutienda",
+    "appId": "com.pinturueda.desktop",
+    "productName": "Pintu Rueda",
     "asar": true,
     "directories": {
       "output": "release"
@@ -49,34 +49,34 @@
     ],
     "win": {
       "target": ["portable"],
-      "artifactName": "Pintutienda-${version}-${arch}.${ext}"
+      "artifactName": "Pintu-Rueda-${version}-${arch}.${ext}"
     },
     "nsis": {
-      "artifactName": "Pintutienda-Setup-${version}-${arch}.${ext}",
+      "artifactName": "Pintu-Rueda-Setup-${version}-${arch}.${ext}",
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true
     },
     "portable": {
-      "artifactName": "Pintutienda-Portable-${version}-${arch}.${ext}"
+      "artifactName": "Pintu-Rueda-Portable-${version}-${arch}.${ext}"
     },
     "linux": {
       "target": ["AppImage"],
       "category": "Utility",
       "syncDesktopName": true,
-      "synopsis": "Inventario local para Pintutienda",
+      "synopsis": "Inventario local para Pintu Rueda",
       "description": "Gestiona categorías, productos y existencias desde tu equipo.",
-      "maintainer": "Pintutienda",
-      "vendor": "Pintutienda",
-      "executableName": "pintutienda",
-      "artifactName": "Pintutienda-${version}-${arch}.${ext}"
+      "maintainer": "Pintu Rueda",
+      "vendor": "Pintu Rueda",
+      "executableName": "pintu-rueda",
+      "artifactName": "Pintu-Rueda-${version}-${arch}.${ext}"
     },
     "toolsets": {
       "appimage": "1.0.3"
     },
     "appImage": {
-      "artifactName": "Pintutienda-${version}-${arch}.${ext}"
+      "artifactName": "Pintu-Rueda-${version}-${arch}.${ext}"
     }
   },
   "private": true,

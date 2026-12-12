@@ -25,6 +25,17 @@ export const salesListQuerySchema = z.object({
   if (query.minTotal !== undefined && query.maxTotal !== undefined && query.minTotal > query.maxTotal) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['maxTotal'], message: '`maxTotal` debe ser mayor o igual a `minTotal`.' });
 });
 
+export const salesReportQuerySchema = z.object({
+  desde: dateInput.transform((value) => new Date(value)),
+  hasta: dateInput.transform((value) => {
+    const date = new Date(value);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(value)) date.setUTCHours(23, 59, 59, 999);
+    return date;
+  }),
+}).superRefine((query, ctx) => {
+  if (query.desde > query.hasta) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['hasta'], message: '`hasta` debe ser posterior a `desde`.' });
+});
+
 export const basePaintListQuerySchema = z.object({
   ...pagination,
   q: z.string().trim().max(120).optional(),

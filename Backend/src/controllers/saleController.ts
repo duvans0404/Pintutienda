@@ -2,6 +2,7 @@ import type { Request, Response } from 'express';
 import { asyncHandler } from '../middlewares/asyncHandler';
 import { AppError } from '../middlewares/errorHandler';
 import { cancelSale, createSale, getSaleDetails, listCustomerSales, listSales, updateSaleStatus, type SaleListFilters } from '../services/saleService';
+import { getSalesReport, type SalesReportRange } from '../services/reportService';
 
 export const createSaleController = asyncHandler(async (req: Request, res: Response) => {
   if (!req.user) throw new AppError(401, 'Autenticación requerida.');
@@ -10,6 +11,10 @@ export const createSaleController = asyncHandler(async (req: Request, res: Respo
 
 export const listSalesController = asyncHandler(async (_req: Request, res: Response) => {
   res.json(await listSales(res.locals.validatedQuery as SaleListFilters));
+});
+
+export const salesReportController = asyncHandler(async (_req: Request, res: Response) => {
+  res.json(await getSalesReport(res.locals.validatedQuery as SalesReportRange));
 });
 
 export const saleDetailsController = asyncHandler(async (req: Request, res: Response) => {

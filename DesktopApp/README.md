@@ -1,29 +1,29 @@
-# Pintutienda Desktop
+# Pintu Rueda Desktop
 
 Aplicación local de escritorio creada con Angular y Electron. Electron inicia el backend incluido al abrir la ventana. No requiere instalar Node.js en el equipo donde se ejecuta.
 
 ## Usar en Windows
 
-Descarga y abre `release/Pintutienda-Portable-1.0.0-x64.exe`. En el primer inicio, crea el usuario administrador; luego inicia sesión para manejar categorías, productos y existencias.
+Descarga y abre `release/Pintu-Rueda-Portable-1.0.0-x64.exe`. En el primer inicio, crea el usuario administrador; luego inicia sesión para manejar categorías, productos y existencias.
 
-La base local se crea en `%APPDATA%\Pintutienda\pintutienda.sqlite`. Las claves JWT locales se guardan junto a ella, en `secrets.json`. Cada computador mantiene su propia base; para compartir información entre varias cajas se necesita desplegar un backend central y cambiar la configuración de conexión.
+La base local se crea en `%APPDATA%\Pintu Rueda\pintu-rueda.sqlite`. Las claves JWT locales se guardan junto a ella, en `secrets.json`. Cada computador mantiene su propia base; para compartir información entre varias cajas se necesita desplegar un backend central y cambiar la configuración de conexión.
 
 ## Usar en Linux
 
-Descarga `release/Pintutienda-1.0.0-x86_64.AppImage`, dale permiso de ejecución y ábrelo:
+Descarga `release/Pintu-Rueda-1.0.0-x86_64.AppImage`, dale permiso de ejecución y ábrelo:
 
 ```bash
-chmod +x Pintutienda-1.0.0-x86_64.AppImage
-./Pintutienda-1.0.0-x86_64.AppImage
+chmod +x Pintu-Rueda-1.0.0-x86_64.AppImage
+./Pintu-Rueda-1.0.0-x86_64.AppImage
 ```
 
 En NixOS, ejecuta el AppImage con `appimage-run`:
 
 ```bash
-nix shell nixpkgs#appimage-run -c appimage-run ./Pintutienda-1.0.0-x86_64.AppImage
+nix shell nixpkgs#appimage-run -c appimage-run ./Pintu-Rueda-1.0.0-x86_64.AppImage
 ```
 
-La base local se guarda en `~/.config/Pintutienda/pintutienda.sqlite`.
+La base local se guarda en `~/.config/Pintu Rueda/pintu-rueda.sqlite`.
 
 Para crear el paquete AppImage desde Linux, ejecuta `npm run dist:linux`.
 
