@@ -1,5 +1,6 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import type { Transaction } from 'sequelize';
 import { User } from '../models/User';
 import { config } from '../config/env';
 import { AppError } from '../middlewares/errorHandler';
@@ -13,9 +14,8 @@ export const register = async (data: { nombre: string; email: string; password: 
 };
 
 export const bootstrapAdmin = async (data: { nombre: string; email: string; password: string }): Promise<User> => {
-  return User.sequelize!.transaction(async (transaction) => {
-    const userCount = await User.count({ transaction });
-    if (userCount > 0) throw new AppError(409, 'La configuración inicial ya fue completada.');
+  return User.sequelize!.transaction({ type: 'IMMEDIATE' as Transaction.TYPES }, async (transaction) => {
+    if (await User.count({ transaction }) > 0) throw new AppError(409, 'La configuración inicial ya fue completada.');
     const password = await bcrypt.hash(data.password, 12);
     return User.create({ ...data, email: data.email.toLowerCase(), password, role: 'ADMIN', refreshToken: null }, { transaction });
   });

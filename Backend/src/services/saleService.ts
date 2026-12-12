@@ -31,9 +31,8 @@ export const createSale = (sellerId: number, input: CreateSaleInput): Promise<Sa
   for (const line of input.productos) productQuantities.set(line.productoId, (productQuantities.get(line.productoId) ?? 0) + line.cantidad);
   const products: Array<{ product: Product; cantidad: number; subtotal: number }> = [];
   for (const [productId, cantidad] of productQuantities) {
-    const product = await Product.findByPk(productId, { transaction });
-    if (!product || !product.activo) throw new AppError(404, `Producto ${productId} no encontrado o inactivo.`);
-    if (product.stock < cantidad) throw new AppError(409, `Stock insuficiente para ${product.nombre}; disponibles: ${product.stock}.`);
+    const product = await Product.findOne({ where: { id: productId, activo: true }, transaction });
+    if (!product) throw new AppError(404, `Producto ${productId} no encontrado o inactivo.`);
     const lineSubtotal = Math.round(product.precio * cantidad * 100) / 100;
     products.push({ product, cantidad, subtotal: lineSubtotal });
   }
@@ -78,8 +77,11 @@ export const createSale = (sellerId: number, input: CreateSaleInput): Promise<Sa
   })), { transaction });
 
   for (const { product, cantidad } of products) {
-    product.stock -= cantidad;
-    await product.save({ transaction });
+    const [updated] = await Product.update(
+      { stock: sequelize.literal(`stock - ${cantidad}`) },
+      { where: { id: product.id, activo: true, stock: { [Op.gte]: cantidad } }, transaction },
+    );
+    if (updated !== 1) throw new AppError(409, `Stock insuficiente para ${product.nombre}.`);
   }
 
   return sale.reload({ transaction, include: [
